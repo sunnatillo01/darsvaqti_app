@@ -20,6 +20,10 @@ class LessonsState extends Equatable {
         message: message,
       );
 
+  /// Faqat `message` o'zgargan bo'lsa, sahifalarni qayta chizish shart emas.
+  static bool dataChanged(LessonsState p, LessonsState c) =>
+      p.status != c.status || p.lessons != c.lessons;
+
   @override
   List<Object?> get props => [status, lessons, message];
 }

@@ -6,13 +6,8 @@ class GetLessons {
   GetLessons(this._repo);
   final LessonRepository _repo;
 
-  Future<List<Lesson>> call() async {
-    final list = await _repo.getAll();
-    list.sort((a, b) => a.weekday != b.weekday
-        ? a.weekday.compareTo(b.weekday)
-        : a.minutesOfDay.compareTo(b.minutesOfDay));
-    return list;
-  }
+  Future<List<Lesson>> call() async =>
+      (await _repo.getAll())..sort(Lesson.compareBySchedule);
 }
 
 /// Saqlaydi va eslatmani yangilaydi (o'chiq bo'lsa bekor qiladi).

@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/uz_date.dart';
 import '../../domain/entities/lesson.dart';
 import '../cubit/lessons_cubit.dart';
+import '../widgets/lesson_widgets.dart';
 
 class LessonFormPage extends StatefulWidget {
   const LessonFormPage({super.key, this.lesson});
@@ -93,17 +94,7 @@ class _LessonFormPageState extends State<LessonFormPage> {
   }
 
   Future<void> _delete() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Darsni o\'chirasizmi?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Yo\'q')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Ha')),
-        ],
-      ),
-    );
-    if (ok == true && mounted) {
+    if (await confirmDeleteLesson(context) && mounted) {
       context.read<LessonsCubit>().remove(widget.lesson!.id);
       Navigator.of(context).pop();
     }
@@ -183,7 +174,7 @@ class _LessonFormPageState extends State<LessonFormPage> {
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           _label('Kun'),
                           DropdownButtonFormField<int>(
-                            value: _weekday,
+                            initialValue: _weekday,
                             isExpanded: true,
                             items: [
                               for (var d = 1; d <= 7; d++)

@@ -12,3 +12,15 @@ class AppColors {
   static const gradientTop = Color(0xFF0F172A);
   static const gradientBottom = Color(0xFF1E40AF);
 }
+
+class AppShadows {
+  /// Gradient ustida "suzib" turadigan katta kartalar.
+  static const raised = [
+    BoxShadow(color: Color(0x1F0F172A), blurRadius: 24, offset: Offset(0, 10)),
+  ];
+
+  /// Ro'yxatdagi oddiy kartalar.
+  static const card = [
+    BoxShadow(color: Color(0x0F0F172A), blurRadius: 10, offset: Offset(0, 3)),
+  ];
+}

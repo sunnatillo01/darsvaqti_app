@@ -19,9 +19,7 @@ class NextLessonCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
-          BoxShadow(color: Color(0x1F0F172A), blurRadius: 24, offset: Offset(0, 10)),
-        ],
+        boxShadow: AppShadows.raised,
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),

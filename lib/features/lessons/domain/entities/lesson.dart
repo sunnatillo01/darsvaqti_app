@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/utils/uz_date.dart';
+
 class Lesson extends Equatable {
   const Lesson({
     required this.id,
@@ -29,16 +31,16 @@ class Lesson extends Equatable {
   final DateTime? onceDate; // repeatWeekly=false bo'lsa — dars sanasi
   final bool enabled; // eslatma yoqilganmi
 
-  String get timeLabel => _fmt(hour * 60 + minute);
-  String get endLabel => _fmt(hour * 60 + minute + durationMinutes);
   int get minutesOfDay => hour * 60 + minute;
+  String get timeLabel => hm(minutesOfDay);
+  String get endLabel => hm(minutesOfDay + durationMinutes);
 
   String get placeLabel => room.isEmpty ? className : '$className · $room';
 
-  static String _fmt(int m) {
-    final x = m % 1440;
-    return '${(x ~/ 60).toString().padLeft(2, '0')}:${(x % 60).toString().padLeft(2, '0')}';
-  }
+  /// Jadval tartibi: avval kun, keyin vaqt.
+  static int compareBySchedule(Lesson a, Lesson b) => a.weekday != b.weekday
+      ? a.weekday.compareTo(b.weekday)
+      : a.minutesOfDay.compareTo(b.minutesOfDay);
 
   DateTime startOn(DateTime day) => DateTime(day.year, day.month, day.day, hour, minute);
 
@@ -51,14 +53,7 @@ class Lesson extends Equatable {
 
   /// Keyingi boshlanish vaqti (yo'q bo'lsa null).
   DateTime? nextStart(DateTime now) {
-    if (repeatWeekly) {
-      for (var i = 0; i < 8; i++) {
-        final d = DateTime(now.year, now.month, now.day + i);
-        final s = startOn(d);
-        if (d.weekday == weekday && s.isAfter(now)) return s;
-      }
-      return null;
-    }
+    if (repeatWeekly) return _nextWeekly(weekday, hour, minute, now);
     final d = onceDate;
     if (d == null) return null;
     final s = startOn(d);
@@ -67,13 +62,14 @@ class Lesson extends Equatable {
 
   /// Bir martalik dars uchun eng yaqin sana.
   static DateTime firstOccurrenceDate(int weekday, int hour, int minute, DateTime now) {
-    for (var i = 0; i < 8; i++) {
-      final d = DateTime(now.year, now.month, now.day + i);
-      if (d.weekday == weekday && DateTime(d.year, d.month, d.day, hour, minute).isAfter(now)) {
-        return d;
-      }
-    }
-    return DateTime(now.year, now.month, now.day);
+    final s = _nextWeekly(weekday, hour, minute, now);
+    return DateTime(s.year, s.month, s.day);
+  }
+
+  /// `now` dan keyingi birinchi `weekday` kuni soat `hour:minute` (sikl'siz, O(1)).
+  static DateTime _nextWeekly(int weekday, int hour, int minute, DateTime now) {
+    final s = DateTime(now.year, now.month, now.day + (weekday - now.weekday) % 7, hour, minute);
+    return s.isAfter(now) ? s : DateTime(s.year, s.month, s.day + 7, hour, minute);
   }
 
   Lesson copyWith({

@@ -15,6 +15,7 @@ class RemindersPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Eslatmalar'), centerTitle: false),
       body: BlocBuilder<LessonsCubit, LessonsState>(
+        buildWhen: LessonsState.dataChanged,
         builder: (context, state) {
           final now = DateTime.now();
           return ListView(

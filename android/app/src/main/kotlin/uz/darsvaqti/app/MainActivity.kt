@@ -1,4 +1,4 @@
-package com.example.darsvaqti_app
+package uz.darsvaqti.app
 
 import io.flutter.embedding.android.FlutterActivity
 

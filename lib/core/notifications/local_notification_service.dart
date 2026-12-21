@@ -154,13 +154,10 @@ class LocalNotificationService implements NotificationService {
     String? payload,
   }) async {
     final now = tz.TZDateTime.now(tz.local);
-    var when = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
-    for (var i = 0; i < 8; i++) {
-      final c = tz.TZDateTime(tz.local, now.year, now.month, now.day + i, hour, minute);
-      if (c.weekday == weekday && c.isAfter(now)) {
-        when = c;
-        break;
-      }
+    var when = tz.TZDateTime(
+        tz.local, now.year, now.month, now.day + (weekday - now.weekday) % 7, hour, minute);
+    if (!when.isAfter(now)) {
+      when = tz.TZDateTime(tz.local, when.year, when.month, when.day + 7, hour, minute);
     }
     await _zoned(id, title, body, when, payload, DateTimeComponents.dayOfWeekAndTime);
   }

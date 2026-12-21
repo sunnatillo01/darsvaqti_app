@@ -58,9 +58,7 @@ class LessonReminderSchedulerImpl implements LessonReminderScheduler {
   @override
   Future<void> rescheduleAll(List<Lesson> lessons) async {
     await _notifications.cancelAll();
-    for (final l in lessons.where((e) => e.enabled)) {
-      await schedule(l);
-    }
+    await Future.wait(lessons.where((e) => e.enabled).map(schedule));
   }
 
   @override

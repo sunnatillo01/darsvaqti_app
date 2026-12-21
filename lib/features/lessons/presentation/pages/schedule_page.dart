@@ -27,6 +27,7 @@ class _SchedulePageState extends State<SchedulePage> {
   Widget build(BuildContext context) {
     final cubit = context.read<LessonsCubit>();
     return BlocBuilder<LessonsCubit, LessonsState>(
+      buildWhen: LessonsState.dataChanged,
       builder: (context, state) {
         final now = DateTime.now();
         final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
@@ -39,8 +40,8 @@ class _SchedulePageState extends State<SchedulePage> {
                 state.lessons.any((l) => l.occursOn(d)))
             .toList();
 
-        final lessons = state.lessons.where((l) => l.occursOn(_selected)).toList()
-          ..sort((a, b) => a.minutesOfDay.compareTo(b.minutesOfDay));
+        // state.lessons allaqachon kun+vaqt bo'yicha saralangan.
+        final lessons = state.lessons.where((l) => l.occursOn(_selected)).toList();
 
         return Scaffold(
           backgroundColor: Colors.white,
@@ -72,9 +73,7 @@ class _SchedulePageState extends State<SchedulePage> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(18),
-                  boxShadow: const [
-                    BoxShadow(color: Color(0x1F0F172A), blurRadius: 24, offset: Offset(0, 10)),
-                  ],
+                  boxShadow: AppShadows.raised,
                 ),
                 child: Row(children: [
                   for (final d in days)
@@ -107,21 +106,7 @@ class _SchedulePageState extends State<SchedulePage> {
                 Dismissible(
                   key: ValueKey('sch_${l.id}_${_selected.millisecondsSinceEpoch}'),
                   direction: DismissDirection.endToStart,
-                  confirmDismiss: (_) async =>
-                      await showDialog<bool>(
-                        context: context,
-                        builder: (c) => AlertDialog(
-                          title: const Text('Darsni o\'chirasizmi?'),
-                          actions: [
-                            TextButton(
-                                onPressed: () => Navigator.pop(c, false),
-                                child: const Text('Yo\'q')),
-                            TextButton(
-                                onPressed: () => Navigator.pop(c, true), child: const Text('Ha')),
-                          ],
-                        ),
-                      ) ??
-                      false,
+                  confirmDismiss: (_) => confirmDeleteLesson(context),
                   onDismissed: (_) => cubit.remove(l.id),
                   background: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),

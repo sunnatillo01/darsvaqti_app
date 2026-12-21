@@ -1,10 +1,14 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
 class AppTheme {
-  static ThemeData get light {
+  /// Bir marta quriladi (getter har chaqirilganda qaytadan qurardi).
+  static final ThemeData light = _buildLight();
+
+  static ThemeData _buildLight() {
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
@@ -19,6 +23,15 @@ class AppTheme {
     );
     return base.copyWith(
       scaffoldBackgroundColor: Colors.white,
+      pageTransitionsTheme: const PageTransitionsTheme(builders: {
+        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+      }),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.dark,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
       textTheme: GoogleFonts.poppinsTextTheme(base.textTheme)
           .apply(bodyColor: AppColors.dark, displayColor: AppColors.dark),
       appBarTheme: AppBarTheme(

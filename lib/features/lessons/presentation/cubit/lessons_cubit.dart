@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -25,24 +27,33 @@ class LessonsCubit extends Cubit<LessonsState> {
   final ShowTestNotification showTest;
   final GetNextLesson getNextLesson;
 
- Future<void> start() async {
-  await _reload(); // ekran darhol ochiladi
-
-  try {
-    final granted = await requestPermission();
-    await rescheduleAll();
-    if (!granted) {
-      emit(state.copyWith(
-          message: 'Bildirishnomalarga ruxsat berilmagan. Sozlamalardan yoqing.'));
-    }
-   } catch (e) {
-    emit(state.copyWith(message: 'Eslatma xatosi: $e'));
+  /// Darslarni yuklaydi; ruxsat so'rash va rejalashtirish fonda davom etadi
+  /// (ruxsat dialogi kutilmaydi — masalan, bildirishnomadan darsni darhol ochish uchun).
+  Future<void> start() async {
+    await _reload();
+    unawaited(_setupReminders());
   }
-}
+
+  Future<void> _setupReminders() async {
+    try {
+      final granted = await requestPermission();
+      await rescheduleAll();
+      if (!granted) {
+        emit(state.copyWith(
+            message: 'Bildirishnomalarga ruxsat berilmagan. Sozlamalardan yoqing.'));
+      }
+    } catch (e) {
+      emit(state.copyWith(message: 'Eslatma xatosi: $e'));
+    }
+  }
 
   Future<void> reschedule() async {
-    await rescheduleAll();
-    emit(state.copyWith(message: 'Eslatmalar yangilandi'));
+    try {
+      await rescheduleAll();
+      emit(state.copyWith(message: 'Eslatmalar yangilandi'));
+    } catch (e) {
+      emit(state.copyWith(message: 'Eslatma xatosi: $e'));
+    }
   }
 
   Future<void> _reload({String? message}) async {
@@ -54,18 +65,33 @@ class LessonsCubit extends Cubit<LessonsState> {
     }
   }
 
+  // Saqlash/o'chirishda UI darhol yangilanadi (optimistic), xato bo'lsa diskdan qayta o'qiladi.
+  // Bu `Dismissible` uchun shart: o'chirilgan element shu kadrning o'zida ro'yxatdan chiqishi kerak.
+
   Future<void> save(Lesson lesson) async {
-  try {
-    await saveLesson(lesson);
-    await _reload(message: 'Saqlandi');
-  } catch (e) {
-    await _reload(message: 'Eslatma xatosi: $e');
+    final lessons = [
+      for (final l in state.lessons)
+        if (l.id != lesson.id) l,
+      lesson,
+    ]..sort(Lesson.compareBySchedule);
+    emit(state.copyWith(lessons: lessons, message: 'Saqlandi'));
+    try {
+      await saveLesson(lesson);
+    } catch (e) {
+      await _reload(message: 'Eslatma xatosi: $e');
+    }
   }
-}
 
   Future<void> remove(int id) async {
-    await deleteLesson(id);
-    await _reload(message: 'O\'chirildi');
+    emit(state.copyWith(
+      lessons: [for (final l in state.lessons) if (l.id != id) l],
+      message: 'O\'chirildi',
+    ));
+    try {
+      await deleteLesson(id);
+    } catch (e) {
+      await _reload(message: 'Xatolik: $e');
+    }
   }
 
   Future<void> toggle(Lesson lesson) => save(lesson.copyWith(enabled: !lesson.enabled));

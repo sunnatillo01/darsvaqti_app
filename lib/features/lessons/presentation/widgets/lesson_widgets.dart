@@ -4,9 +4,19 @@ import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/lesson.dart';
 import 'lesson_colors.dart';
 
-const _cardShadow = [
-  BoxShadow(color: Color(0x0F0F172A), blurRadius: 10, offset: Offset(0, 3)),
-];
+/// "Darsni o'chirasizmi?" dialogi. Bekor qilinsa — false.
+Future<bool> confirmDeleteLesson(BuildContext context) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Darsni o\'chirasizmi?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Yo\'q')),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Ha')),
+        ],
+      ),
+    ) ??
+    false;
 
 /// "Bugungi darslar" ro'yxati uchun qator.
 class TodayLessonTile extends StatelessWidget {
@@ -23,7 +33,7 @@ class TodayLessonTile extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
-        boxShadow: _cardShadow,
+        boxShadow: AppShadows.card,
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -82,7 +92,7 @@ class ScheduleLessonCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
-        boxShadow: _cardShadow,
+        boxShadow: AppShadows.card,
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),

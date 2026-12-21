@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/uz_date.dart';
+import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../cubit/lessons_cubit.dart';
 import '../widgets/gradient_header_layout.dart';
 import '../widgets/lesson_widgets.dart';
@@ -25,9 +26,15 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    // "29 daqiqadan keyin" matni yangilanib turishi uchun.
-    _timer = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted) setState(() {});
+    _scheduleTick();
+  }
+
+  /// "29 daqiqadan keyin" matni daqiqa almashganda yangilanadi (har 30 s emas).
+  void _scheduleTick() {
+    _timer = Timer(Duration(seconds: 60 - DateTime.now().second), () {
+      if (!mounted) return;
+      setState(() {});
+      _scheduleTick();
     });
   }
 
@@ -40,7 +47,9 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<LessonsCubit>();
+    final name = context.select((AuthCubit c) => c.state.name);
     return BlocBuilder<LessonsCubit, LessonsState>(
+      buildWhen: LessonsState.dataChanged,
       builder: (context, state) {
         if (state.status == LessonsStatus.loading) {
           return const Center(child: CircularProgressIndicator());
@@ -54,8 +63,8 @@ class _HomePageState extends State<HomePage> {
         }
 
         final now = DateTime.now();
-        final today = state.lessons.where((l) => l.occursOn(now)).toList()
-          ..sort((a, b) => a.minutesOfDay.compareTo(b.minutesOfDay));
+        // state.lessons allaqachon kun+vaqt bo'yicha saralangan.
+        final today = state.lessons.where((l) => l.occursOn(now)).toList();
         final next = cubit.nextLesson(now);
 
         return Scaffold(
@@ -68,8 +77,10 @@ class _HomePageState extends State<HomePage> {
                 child: Row(children: [
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('Salom, ustoz!',
-                          style: TextStyle(
+                      Text('Salom, ${name.isEmpty ? 'ustoz' : name}!',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
                               color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 2),
                       Text(fullDate(now),
@@ -148,9 +159,7 @@ class _EmptyCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
-          boxShadow: const [
-            BoxShadow(color: Color(0x1F0F172A), blurRadius: 24, offset: Offset(0, 10)),
-          ],
+          boxShadow: AppShadows.raised,
         ),
         child: Column(children: [
           const Text('Yaqin darslar yo\'q',
