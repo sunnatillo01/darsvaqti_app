@@ -7,7 +7,8 @@ class LessonReminderSchedulerImpl implements LessonReminderScheduler {
   final NotificationService _notifications;
 
   @override
-  Future<bool> requestPermission() => _notifications.requestPermission();
+  Future<bool> requestPermission({bool userInitiated = false}) =>
+      _notifications.requestPermission(userInitiated: userInitiated);
 
   @override
   Future<void> schedule(Lesson l) async {

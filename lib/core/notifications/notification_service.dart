@@ -1,7 +1,9 @@
 /// Abstraksiya (DIP): domain/data qatlamlari plugin'ga bog'lanib qolmaydi.
 abstract class NotificationService {
   Future<void> init();
-  Future<bool> requestPermission();
+  /// Bildirishnoma ruxsatini so'raydi. Aniq signal sozlamasi faqat bir marta avtomatik
+  /// ochiladi; [userInitiated] bo'lsa (foydalanuvchi tugmani bosgan) har safar ochiladi.
+  Future<bool> requestPermission({bool userInitiated = false});
 
   /// Har hafta takrorlanadigan bildirishnoma.
   Future<void> scheduleWeekly({

@@ -22,9 +22,9 @@ Future<void> configureDependencies() async {
   await Hive.initFlutter();
 
   // Bir-biriga bog'liq emas — parallel ishga tushiramiz.
-  final notifications = LocalNotificationService(FlutterLocalNotificationsPlugin());
-  final (prefs, authBox, _) = await (
-    SharedPreferences.getInstance(),
+  final prefs = await SharedPreferences.getInstance();
+  final notifications = LocalNotificationService(FlutterLocalNotificationsPlugin(), prefs);
+  final (authBox, _) = await (
     Hive.openBox<dynamic>(AuthRepositoryImpl.boxName),
     notifications.init(),
   ).wait;

@@ -104,7 +104,8 @@ class LessonsCubit extends Cubit<LessonsState> {
 
   Future<void> toggle(Lesson lesson) => save(lesson.copyWith(enabled: !lesson.enabled));
 
-  Future<bool> askPermission() => requestPermission();
+  /// Sozlamalardagi tugma: aniq signal sozlamasini ham qayta ochadi.
+  Future<bool> askPermission() => requestPermission(userInitiated: true);
 
   Future<void> sendTest() async {
     final ok = await requestPermission();

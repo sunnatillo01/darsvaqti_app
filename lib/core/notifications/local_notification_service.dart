@@ -4,20 +4,23 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'notification_service.dart';
 
 class LocalNotificationService implements NotificationService {
-  LocalNotificationService(this._plugin);
+  LocalNotificationService(this._plugin, this._prefs);
 
   final FlutterLocalNotificationsPlugin _plugin;
+  final SharedPreferences _prefs;
   final _tapController = StreamController<String>.broadcast();
 
   static const _channelId = 'lesson_reminders';
   static const _channelName = 'Dars eslatmalari';
   static const _channelDesc = 'Dars boshlanishidan oldin eslatadi';
+  static const _kExactAsked = 'exact_alarm_settings_opened';
 
   @override
   Stream<String> get onTap => _tapController.stream;
@@ -81,7 +84,7 @@ class LocalNotificationService implements NotificationService {
   }
 
   @override
-  Future<bool> requestPermission() async {
+  Future<bool> requestPermission({bool userInitiated = false}) async {
     final android = _plugin
         .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     final ios = _plugin
@@ -91,7 +94,10 @@ class LocalNotificationService implements NotificationService {
     if (android != null) {
       granted = (await android.requestNotificationsPermission()) ?? false;
       final canExact = await android.canScheduleExactNotifications() ?? true;
-      if (!canExact) {
+      // Ruxsat bo'lmasa eslatmalar taxminiy vaqtda baribir ishlaydi, shuning uchun
+      // sozlamalar oynasini har ishga tushganda emas, faqat bir marta ochamiz.
+      if (!canExact && (userInitiated || !(_prefs.getBool(_kExactAsked) ?? false))) {
+        await _prefs.setBool(_kExactAsked, true);
         unawaited(android.requestExactAlarmsPermission()); // javobni kutmaymiz
       }
     }

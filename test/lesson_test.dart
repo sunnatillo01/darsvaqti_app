@@ -26,7 +26,7 @@ class _FakeScheduler implements LessonReminderScheduler {
   final cancelled = <int>[];
 
   @override
-  Future<bool> requestPermission() async => true;
+  Future<bool> requestPermission({bool userInitiated = false}) async => true;
   @override
   Future<void> schedule(Lesson lesson) async {}
   @override

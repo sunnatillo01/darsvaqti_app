@@ -61,7 +61,8 @@ class RescheduleAllLessons {
 class RequestNotificationPermission {
   RequestNotificationPermission(this._scheduler);
   final LessonReminderScheduler _scheduler;
-  Future<bool> call() => _scheduler.requestPermission();
+  Future<bool> call({bool userInitiated = false}) =>
+      _scheduler.requestPermission(userInitiated: userInitiated);
 }
 
 class ShowTestNotification {
