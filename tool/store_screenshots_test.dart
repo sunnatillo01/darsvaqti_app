@@ -1,4 +1,4 @@
-// Play Market skrinshotlarini yasaydi (1080x2160):
+// Play Market skrinshotlarini yasaydi (1080x1920, 9:16):
 //   flutter test tool/store_screenshots_test.dart
 // Natija: build/store_screenshots/*.png
 import 'dart:io';
@@ -93,7 +93,7 @@ Future<void> _loadFont(String family, String path) async {
 }
 
 void main() {
-  const size = Size(1080, 2160);
+  const size = Size(1080, 1920); // Play: 9:16
   const dpr = 3.0;
   final outDir = Directory('build/store_screenshots')..createSync(recursive: true);
   final boundaryKey = GlobalKey();
