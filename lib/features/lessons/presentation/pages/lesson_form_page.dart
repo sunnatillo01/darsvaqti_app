@@ -11,8 +11,8 @@ class LessonFormPage extends StatefulWidget {
   const LessonFormPage({super.key, this.lesson});
   final Lesson? lesson;
 
-  static Future<void> open(BuildContext context, [Lesson? lesson]) => Navigator.of(context)
-      .push(MaterialPageRoute(builder: (_) => LessonFormPage(lesson: lesson)));
+  static Future<void> open(BuildContext context, [Lesson? lesson]) =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => LessonFormPage(lesson: lesson)));
 
   @override
   State<LessonFormPage> createState() => _LessonFormPageState();
@@ -85,9 +85,8 @@ class _LessonFormPageState extends State<LessonFormPage> {
           durationMinutes: _duration,
           remindBefore: _remind,
           repeatWeekly: _repeat,
-          onceDate: _repeat
-              ? null
-              : Lesson.firstOccurrenceDate(_weekday, _time.hour, _time.minute, now),
+          onceDate:
+              _repeat ? null : Lesson.firstOccurrenceDate(_weekday, _time.hour, _time.minute, now),
           enabled: _enabled,
         ));
     Navigator.of(context).pop();
@@ -202,9 +201,11 @@ class _LessonFormPageState extends State<LessonFormPage> {
                     ],
                   ),
                   _label('Davomiyligi'),
-                  _chips(_durations, _duration, (v) => '$v daqiqa', (v) => setState(() => _duration = v)),
+                  _chips(_durations, _duration, (v) => '$v daqiqa',
+                      (v) => setState(() => _duration = v)),
                   _label('Necha daqiqa oldin eslatilsin?'),
-                  _chips(_reminders, _remind, (v) => '$v daqiqa', (v) => setState(() => _remind = v)),
+                  _chips(
+                      _reminders, _remind, (v) => '$v daqiqa', (v) => setState(() => _remind = v)),
                   const SizedBox(height: 18),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
@@ -217,13 +218,19 @@ class _LessonFormPageState extends State<LessonFormPage> {
                         contentPadding: EdgeInsets.zero,
                         secondary: const Icon(Icons.repeat, color: AppColors.primary),
                         title: const Text('Har hafta takrorlash', style: TextStyle(fontSize: 14)),
+                        // Bir martalik dars qaysi sanaga tushishini oldindan ko'rsatamiz.
+                        subtitle: _repeat
+                            ? null
+                            : Text(
+                                'Faqat bir marta: ${fullDate(Lesson.firstOccurrenceDate(_weekday, _time.hour, _time.minute, DateTime.now()))}',
+                                style: const TextStyle(fontSize: 12, color: AppColors.text)),
                         value: _repeat,
                         onChanged: (v) => setState(() => _repeat = v),
                       ),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        secondary:
-                            const Icon(Icons.notifications_active_outlined, color: AppColors.primary),
+                        secondary: const Icon(Icons.notifications_active_outlined,
+                            color: AppColors.primary),
                         title: const Text('Eslatma yoqilgan', style: TextStyle(fontSize: 14)),
                         value: _enabled,
                         onChanged: (v) => setState(() => _enabled = v),

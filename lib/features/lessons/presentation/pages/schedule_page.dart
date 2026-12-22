@@ -23,21 +23,25 @@ class _SchedulePageState extends State<SchedulePage> {
     return DateTime(n.year, n.month, n.day);
   }
 
+  static DateTime _shift(DateTime d, int days) => DateTime(d.year, d.month, d.day + days);
+
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<LessonsCubit>();
     return BlocBuilder<LessonsCubit, LessonsState>(
       buildWhen: LessonsState.dataChanged,
       builder: (context, state) {
-        final now = DateTime.now();
-        final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
+        final today = _today();
+        // Tanlangan kun turgan hafta: bir martalik dars keyingi haftaga tushsa ham ko'rinadi.
+        final monday =
+            DateTime(_selected.year, _selected.month, _selected.day - (_selected.weekday - 1));
+        final isThisWeek =
+            !today.isBefore(monday) && today.isBefore(monday.add(const Duration(days: 7)));
         final all = List.generate(7, (i) => DateTime(monday.year, monday.month, monday.day + i));
         // Yakshanba faqat dars bo'lsa (yoki bugun bo'lsa) ko'rsatiladi.
         final days = all
             .where((d) =>
-                d.weekday < 7 ||
-                sameDay(d, _selected) ||
-                state.lessons.any((l) => l.occursOn(d)))
+                d.weekday < 7 || sameDay(d, _selected) || state.lessons.any((l) => l.occursOn(d)))
             .toList();
 
         // state.lessons allaqachon kun+vaqt bo'yicha saralangan.
@@ -57,13 +61,33 @@ class _SchedulePageState extends State<SchedulePage> {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Haftalik jadval',
-                      style: TextStyle(
-                          color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 2),
-                  Text(monthYear(now),
-                      style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 12)),
+                child: Row(children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const Text('Haftalik jadval',
+                          style: TextStyle(
+                              color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 2),
+                      Text(monthYear(monday),
+                          style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 12)),
+                    ]),
+                  ),
+                  if (!isThisWeek)
+                    TextButton(
+                      onPressed: () => setState(() => _selected = today),
+                      style: TextButton.styleFrom(foregroundColor: Colors.white),
+                      child: const Text('Bugun'),
+                    ),
+                  _WeekArrow(
+                    icon: Icons.chevron_left_rounded,
+                    tooltip: 'Oldingi hafta',
+                    onTap: () => setState(() => _selected = _shift(_selected, -7)),
+                  ),
+                  _WeekArrow(
+                    icon: Icons.chevron_right_rounded,
+                    tooltip: 'Keyingi hafta',
+                    onTap: () => setState(() => _selected = _shift(_selected, 7)),
+                  ),
                 ]),
               ),
               const SizedBox(height: 20),
@@ -116,8 +140,8 @@ class _SchedulePageState extends State<SchedulePage> {
                     padding: const EdgeInsets.only(right: 20),
                     child: const Icon(Icons.delete, color: Colors.white),
                   ),
-                  child: ScheduleLessonCard(
-                      lesson: l, onTap: () => LessonFormPage.open(context, l)),
+                  child:
+                      ScheduleLessonCard(lesson: l, onTap: () => LessonFormPage.open(context, l)),
                 ),
               const SizedBox(height: 70), // FAB uchun joy
             ],
@@ -126,6 +150,21 @@ class _SchedulePageState extends State<SchedulePage> {
       },
     );
   }
+}
+
+class _WeekArrow extends StatelessWidget {
+  const _WeekArrow({required this.icon, required this.tooltip, required this.onTap});
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        onPressed: onTap,
+        tooltip: tooltip,
+        icon: Icon(icon, color: Colors.white, size: 28),
+        visualDensity: VisualDensity.compact,
+      );
 }
 
 class _DayChip extends StatelessWidget {
@@ -144,8 +183,7 @@ class _DayChip extends StatelessWidget {
         ),
         child: Column(children: [
           Text(weekdayShort(date.weekday),
-              style: TextStyle(
-                  fontSize: 11, color: selected ? Colors.white70 : AppColors.text)),
+              style: TextStyle(fontSize: 11, color: selected ? Colors.white70 : AppColors.text)),
           const SizedBox(height: 4),
           Text('${date.day}',
               style: TextStyle(
