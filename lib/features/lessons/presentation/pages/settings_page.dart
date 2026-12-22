@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
@@ -9,7 +10,9 @@ import '../widgets/gradient_header_layout.dart';
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
-  static const _version = '1.0.0';
+  /// Versiya pubspec.yaml dan olinadi (qo'lda yozilmaydi).
+  static final Future<String> _version =
+      PackageInfo.fromPlatform().then((i) => i.version, onError: (_) => '');
 
   @override
   Widget build(BuildContext context) {
@@ -91,15 +94,18 @@ class SettingsPage extends StatelessWidget {
           ]),
           const _SectionTitle('Ilova'),
           _Group(children: [
-            _Tile(
-              icon: Icons.info_outline,
-              title: 'Ilova haqida',
-              subtitle: 'DarsVaqti $_version',
-              onTap: () => showAboutDialog(
-                context: context,
-                applicationName: 'DarsVaqti',
-                applicationVersion: _version,
-                children: const [Text('Ustozlar uchun dars jadvali va eslatma ilovasi.')],
+            FutureBuilder(
+              future: _version,
+              builder: (_, v) => _Tile(
+                icon: Icons.info_outline,
+                title: 'Ilova haqida',
+                subtitle: 'DarsVaqti ${v.data ?? ''}',
+                onTap: () => showAboutDialog(
+                  context: context,
+                  applicationName: 'DarsVaqti',
+                  applicationVersion: v.data,
+                  children: const [Text('Ustozlar uchun dars jadvali va eslatma ilovasi.')],
+                ),
               ),
             ),
           ]),
