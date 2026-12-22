@@ -31,8 +31,9 @@ class _FakeScheduler implements LessonReminderScheduler {
   Future<void> schedule(Lesson lesson) async {}
   @override
   Future<void> cancel(int lessonId) async => cancelled.add(lessonId);
+  List<Lesson>? rescheduledWith;
   @override
-  Future<void> rescheduleAll(List<Lesson> lessons) async {}
+  Future<void> rescheduleAll(List<Lesson> lessons) async => rescheduledWith = lessons;
   @override
   Future<void> showTest() async {}
 }
@@ -133,6 +134,18 @@ void main() {
     });
   });
 
+  group('DeleteAllLessons', () {
+    test('darslarni o\'chiradi va eslatmalarni bekor qiladi', () async {
+      final repo = LessonRepositoryImpl(_FakeDataSource());
+      final scheduler = _FakeScheduler();
+      await repo.save(_lesson(id: 1));
+      await repo.save(_lesson(id: 2));
+      await DeleteAllLessons(repo, scheduler)();
+      expect(await repo.getAll(), isEmpty);
+      expect(scheduler.rescheduledWith, isEmpty);
+    });
+  });
+
   group('LessonsCubit', () {
     test('remove darsni darhol state\'dan olib tashlaydi (Dismissible uchun)', () async {
       final repo = LessonRepositoryImpl(_FakeDataSource());
@@ -141,6 +154,7 @@ void main() {
         getLessons: GetLessons(repo),
         saveLesson: SaveLesson(repo, scheduler),
         deleteLesson: DeleteLesson(repo, scheduler),
+        deleteAll: DeleteAllLessons(repo, scheduler),
         rescheduleAll: RescheduleAllLessons(repo, scheduler),
         requestPermission: RequestNotificationPermission(scheduler),
         showTest: ShowTestNotification(scheduler),

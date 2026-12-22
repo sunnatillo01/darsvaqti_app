@@ -31,6 +31,8 @@ class _Repo implements LessonRepository {
   Future<void> save(Lesson lesson) async {}
   @override
   Future<void> delete(int id) async {}
+  @override
+  Future<void> clear() async {}
 }
 
 class _Scheduler implements LessonReminderScheduler {
@@ -151,6 +153,7 @@ void main() {
       getLessons: GetLessons(repo),
       saveLesson: SaveLesson(repo, scheduler),
       deleteLesson: DeleteLesson(repo, scheduler),
+      deleteAll: DeleteAllLessons(repo, scheduler),
       rescheduleAll: RescheduleAllLessons(repo, scheduler),
       requestPermission: RequestNotificationPermission(scheduler),
       showTest: ShowTestNotification(scheduler),

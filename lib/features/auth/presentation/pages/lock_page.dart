@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../lessons/presentation/cubit/lessons_cubit.dart';
 import '../cubit/auth_cubit.dart';
 import '../widgets/auth_widgets.dart';
 
@@ -43,14 +44,20 @@ class _LockPageState extends State<LockPage> with SingleTickerProviderStateMixin
       builder: (c) => AlertDialog(
         title: const Text('Parolni unutdingizmi?'),
         content: const Text(
-            'Ism va parol o\'chiriladi, so\'ng yangisini o\'rnatasiz. Darslaringiz saqlanib qoladi.'),
+            'Xavfsizlik uchun ism, parol va barcha darslar o\'chiriladi. '
+            'So\'ng ilovani boshidan sozlaysiz.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Bekor qilish')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Qayta o\'rnatish')),
+          TextButton(onPressed: () => Navigator.pop(c, true), style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+              child: const Text('Hammasini o\'chirish')),
         ],
       ),
     );
-    if (ok == true && mounted) await context.read<AuthCubit>().reset();
+    if (ok != true || !mounted) return;
+    // Darslar ham o'chiriladi: aks holda qulfni shu tugma orqali chetlab o'tish mumkin edi.
+    final auth = context.read<AuthCubit>();
+    await context.read<LessonsCubit>().clearAll();
+    await auth.reset();
   }
 
   @override

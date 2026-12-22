@@ -33,4 +33,7 @@ class LessonRepositoryImpl implements LessonRepository {
   Future<void> delete(int id) async {
     await _write([for (final e in await _all()) if (e.id != id) e]);
   }
+
+  @override
+  Future<void> clear() => _write([]);
 }

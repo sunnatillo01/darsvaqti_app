@@ -13,6 +13,7 @@ class LessonsCubit extends Cubit<LessonsState> {
     required this.getLessons,
     required this.saveLesson,
     required this.deleteLesson,
+    required this.deleteAll,
     required this.rescheduleAll,
     required this.requestPermission,
     required this.showTest,
@@ -22,6 +23,7 @@ class LessonsCubit extends Cubit<LessonsState> {
   final GetLessons getLessons;
   final SaveLesson saveLesson;
   final DeleteLesson deleteLesson;
+  final DeleteAllLessons deleteAll;
   final RescheduleAllLessons rescheduleAll;
   final RequestNotificationPermission requestPermission;
   final ShowTestNotification showTest;
@@ -92,6 +94,12 @@ class LessonsCubit extends Cubit<LessonsState> {
     } catch (e) {
       await _reload(message: 'Xatolik: $e');
     }
+  }
+
+  /// Barcha darslarni o'chiradi (parolni unutganda profil bilan birga).
+  Future<void> clearAll() async {
+    await deleteAll();
+    emit(state.copyWith(lessons: const []));
   }
 
   Future<void> toggle(Lesson lesson) => save(lesson.copyWith(enabled: !lesson.enabled));

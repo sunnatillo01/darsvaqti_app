@@ -37,6 +37,18 @@ class DeleteLesson {
   }
 }
 
+/// Barcha darslarni va ularning eslatmalarini o'chiradi (parol unutilganda).
+class DeleteAllLessons {
+  DeleteAllLessons(this._repo, this._scheduler);
+  final LessonRepository _repo;
+  final LessonReminderScheduler _scheduler;
+
+  Future<void> call() async {
+    await _repo.clear();
+    await _scheduler.rescheduleAll(const []); // hammasini bekor qiladi
+  }
+}
+
 /// Ilova ochilganda barcha eslatmalarni qayta rejalashtiradi.
 class RescheduleAllLessons {
   RescheduleAllLessons(this._repo, this._scheduler);

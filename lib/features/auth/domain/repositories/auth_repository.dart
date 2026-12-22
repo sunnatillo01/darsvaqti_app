@@ -7,6 +7,6 @@ abstract class AuthRepository {
   /// Parol to'g'rimi?
   bool verify(String password);
 
-  /// Ism va parolni o'chiradi (darslar saqlanib qoladi).
+  /// Ism va parolni o'chiradi.
   Future<void> reset();
 }

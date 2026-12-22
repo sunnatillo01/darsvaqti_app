@@ -41,6 +41,7 @@ Future<void> configureDependencies() async {
   sl.registerLazySingleton(() => GetLessons(sl()));
   sl.registerLazySingleton(() => SaveLesson(sl(), sl()));
   sl.registerLazySingleton(() => DeleteLesson(sl(), sl()));
+  sl.registerLazySingleton(() => DeleteAllLessons(sl(), sl()));
   sl.registerLazySingleton(() => RescheduleAllLessons(sl(), sl()));
   sl.registerLazySingleton(() => RequestNotificationPermission(sl()));
   sl.registerLazySingleton(() => ShowTestNotification(sl()));
@@ -50,6 +51,7 @@ Future<void> configureDependencies() async {
         getLessons: sl(),
         saveLesson: sl(),
         deleteLesson: sl(),
+        deleteAll: sl(),
         rescheduleAll: sl(),
         requestPermission: sl(),
         showTest: sl(),
