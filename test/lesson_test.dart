@@ -126,6 +126,14 @@ void main() {
       expect(ds.items.length, 1);
     });
 
+    test('bir vaqtda saqlashlar bir-birini o\'chirmaydi', () async {
+      final ds = _FakeDataSource();
+      final repo = LessonRepositoryImpl(ds);
+      await Future.wait([for (var i = 1; i <= 5; i++) repo.save(_lesson(id: i))]);
+      expect((await repo.getAll()).map((e) => e.id), [1, 2, 3, 4, 5]);
+      expect(ds.items, hasLength(5));
+    });
+
     test('getAll nusxa qaytaradi — keshni buzib bo\'lmaydi', () async {
       final repo = LessonRepositoryImpl(_FakeDataSource());
       await repo.save(_lesson(id: 1));
