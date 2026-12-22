@@ -66,6 +66,8 @@ class _HomePageState extends State<HomePage> {
         // state.lessons allaqachon kun+vaqt bo'yicha saralangan.
         final today = state.lessons.where((l) => l.occursOn(now)).toList();
         final next = cubit.nextLesson(now);
+        // Qizil nuqta: bugun hali boshlanmagan, eslatmasi yoqilgan dars bor.
+        final hasUpcomingToday = today.any((l) => l.enabled && l.startOn(now).isAfter(now));
 
         return Scaffold(
           backgroundColor: Colors.white,
@@ -93,18 +95,18 @@ class _HomePageState extends State<HomePage> {
                     child: Padding(
                       padding: const EdgeInsets.all(6),
                       child: Stack(children: [
-                        const Icon(Icons.notifications_none_rounded,
-                            color: Colors.white, size: 26),
-                        Positioned(
-                          right: 2,
-                          top: 2,
-                          child: Container(
-                            width: 9,
-                            height: 9,
-                            decoration: const BoxDecoration(
-                                color: AppColors.reminder, shape: BoxShape.circle),
+                        const Icon(Icons.notifications_none_rounded, color: Colors.white, size: 26),
+                        if (hasUpcomingToday)
+                          Positioned(
+                            right: 2,
+                            top: 2,
+                            child: Container(
+                              width: 9,
+                              height: 9,
+                              decoration: const BoxDecoration(
+                                  color: AppColors.reminder, shape: BoxShape.circle),
+                            ),
                           ),
-                        ),
                       ]),
                     ),
                   ),
